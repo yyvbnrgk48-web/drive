@@ -2133,7 +2133,7 @@ const setGoal=t=>{if(!t)return;const g=$('goal');g.textContent=t;g.classList.rem
 const stall=()=>{car.on=false;stats.stall++;tip('시동이 꺼졌어요. 클러치를 끝까지 밟고 다시 시동',true,4);car.jolt=.5;snd('stall')};
 const stA=()=>clamp(car.st/mix(12.5,17,ss(4,22,Math.abs(car.v))),-(VH.ms||36),VH.ms||36)*Math.PI/180;
 /* 옆길이 큰길과 만나는 자리에는 가드레일이 없다 */const sdJn=()=>{if(rjD(car.x,car.z)<1.6)return true;const n=nearR(car.x,car.z);return n.d<n.w+1.8},
-cbF={o:0},/* 브레이크로 멈춰 설 때만 클러치가 함께 밟힌다. 선 뒤에는 클러치에 발을 대거나 액셀을 밟을 때까지 밟고 있는다 */cbT=()=>{const v=Math.abs(car.v);if(foot||fdv||auto||level==0||!car.on||inp.clT||car.gear=='N'||level==1&&inp.ac>.05)return cbF.o=0;if(inp.br>.06&&v*Math.abs(GR[car.gear])*FD/WR*RPM<1100)cbF.o=1;else if(inp.br<.03&&v>.6)cbF.o=0;return cbF.o},
+lnA=()=>level==1&&car.on&&car.gear!='N'&&inp.br<.06&&!car.hb&&Math.abs(car.v)<2.2&&Math.abs(car.v*GR[car.gear]*FD/WR*RPM)<720&&car.clP>.02&&(inp.clT?inp.cl<car.clP:!cbT()),cbF={o:0},/* 브레이크로 멈춰 설 때만 클러치가 함께 밟힌다. 선 뒤에는 클러치에 발을 대거나 액셀을 밟을 때까지 밟고 있는다 */cbT=()=>{const v=Math.abs(car.v);if(foot||fdv||auto||level==0||!car.on||inp.clT||car.gear=='N'||level==1&&inp.ac>.05)return cbF.o=0;if(inp.br>.06&&v*Math.abs(GR[car.gear])*FD/WR*RPM<1100)cbF.o=1;else if(inp.br<.03&&v>.6)cbF.o=0;return cbF.o},
 wdTick=dt=>{const n=car.rn;if(!n)return;if(n.br&&n.d<n.w+3){const e=Math.abs(n.side)-n.w+HW;if(e>0){const k=Math.sign(n.side)*e;car.x+=n.tz*k;car.z-=n.tx*k;const a=Math.atan2(n.tx,-n.tz)+(Math.cos(car.h-Math.atan2(n.tx,-n.tz))<0?Math.PI:0),d=Math.atan2(Math.sin(a-car.h),Math.cos(a-car.h));if(!(fdv&&fdv.P))railHit(d,Math.sign(n.side),n,dt)}}if(n.d<2.6&&Math.abs(car.v)<40)car.lr=[car.x,car.z,car.h];else if(car.m&&car.m.d<5)car.lr=[car.x,car.z,car.h];if(car.z<-200&&!car.air&&hAt(car.x,car.z)<-2.3&&!(fdv&&fdv.P)){const q=car.lr||[300,-690,0];snd('splash');Object.assign(car,{x:q[0],z:q[1],h:q[2],v:0,vy:0,r:0,px:0,pz:0,hb:true});if(auto)car.gear='P';tip('바다에 빠질 뻔했어요. 길 위로 옮겼어요',true)}};
 const railHit=(d,q,m,dt)=>{const av=Math.abs(car.v),vn=av*Math.abs(Math.sin(d));car.h+=d*Math.min(1,dt*3.2)*Math.min(1,av/4);car.v*=1-dt*(.05+Math.min(.5,vn*.06));car.rub=.12;if(time>(car.rbT||0)&&vn>1.1){car.rbT=time+.9;car.v*=1-Math.min(.35,vn*.022);const nx=m.tz*q,nz=-m.tx*q,p=loc2w(0,-HL*.7);hurt(p[0]-nx*HW,p[1]-nz*HW,nx,nz,Math.min(11,vn*1.15));snd('bump');if(vn>3){stats.hit++;tip('가드레일에 부딪혔어요. 핸들을 반대로 살짝 돌리세요',true)}}if(av>3&&rn()<dt*26){const p=loc2w(-0,-HL*.3+rn()*HL),nx=m.tz*q,nz=-m.tx*q;puff(p[0]-nx*(HW+.04),.55,p[1]-nz*(HW+.04),.045,.03,.22,[1,.78,.35],.95,-nx+(rn()-.5)*3,1.4+rn(),-nz+(rn()-.5)*3)}};
 function step(dt){
@@ -2141,7 +2141,7 @@ function step(dt){
  const r=car.we*RPM,G=auto?(car.gear=='D'?AG[car.ag]:car.gear=='R'?AG.R:0)*FD*.86:(GR[car.gear]||0)*FD,q=PK/400,gas=VH.eng=='g';
  const fr=(18+r*(gas?.009:.014))*q**.75,thr=car.on?inp.ac**1.1*(1-Math.max(0,(car.dmg||0)-60)*.008):0;
  let want=thr>.01?Math.min(curve(r),fr+thr*1.125*PK*(1-(r/(gas?1300+5900*inp.ac:1100+4200*inp.ac))**6)):0;want=Math.max(0,want);car.tor+=(want-car.tor)*(1-Math.exp(-dt/(want>car.tor?.16:.05)));
- let te=0;if(car.on&&!VH.pt)te=Math.max(car.tor,r<860?Math.min(fr+(830-r)*1.6*Math.max(q,.45),curve(r)*.85):0);
+ let te=0;if(car.on&&!VH.pt)te=Math.max(car.tor,r<860?Math.min(fr+(830-r)*(G&&!auto&&car.eng>.02&&Math.abs(car.v)<2.5?3.2:1.6)*Math.max(q,.45),curve(r)*.95):0);
  if(car.crank>0){car.crank-=dt;if(r<650)te+=fr+150*JE/.28;if(car.crank<=0&&!car.on&&r>250){car.on=true;car.we=Math.max(car.we,1150/RPM);snd('fire')}}
  car.we=Math.max(0,car.we+(te-(car.we>0?fr:0))/JE*dt);
  const g=9.81,sl=Math.atan(car.slope);let v=car.v;
@@ -2207,7 +2207,7 @@ function update(dt){
  // 클러치 페달
  const fA=fdv&&fdv.P;if(fA)car.clP=1;else if(auto){car.clP=1;autoBox(dt)}
  else if(level==0){const r=car.we*RPM,sh=knob.held||Math.abs(knob.y)<1;inp.clOut=sh||car.gear=='N'?1:clamp(1-(r-(inp.ac>.03?900:1050))/700,.1,1)*(1);if(!sh&&Math.abs(car.v*GR[car.gear]*FD/WR*RPM)>1150)inp.clOut=0;car.clP+=clamp(inp.clOut-car.clP,-dt*2.2,dt*9)}
- else if(inp.clT)car.clP+=clamp(inp.cl-car.clP,-dt*14,dt*14);else if(cbT())car.clP+=clamp(1-car.clP,0,dt*9);else car.clP+=clamp(-car.clP,-dt*(level==1?(car.clP<.75&&car.clP>.2?.26:.8):7),0);
+ else if(lnA())car.clP+=clamp((inp.clT?inp.cl:0)-car.clP,-dt*(car.clP>.72?6:car.we*RPM<690?0:car.we*RPM<760?.25:.75),0);else if(inp.clT)car.clP+=clamp(inp.cl-car.clP,-dt*14,dt*14);else if(cbT())car.clP+=clamp(1-car.clP,0,dt*9);else car.clP+=clamp(-car.clP,-dt*(level==1?(car.clP<.75&&car.clP>.2?.26:.8):7),0);
  car.clP=clamp(car.clP,0,1);car.br+=clamp(Math.max(inp.br,ahT())-car.br,-dt*8,dt*8);
  if(!wh.held&&!key.a&&!key.d&&!key.arrowleft&&!key.arrowright){const a=Math.abs(car.v);car.stT*=Math.exp(-dt*Math.min(a*.34,3));if(a>1)car.stT-=clamp(car.stT,-dt*(desk?150:24),dt*(desk?150:24))}car.st+=(car.stT-car.st)*(1-Math.exp(-dt*24));
  car.n=near(car.x,car.z);car.m=near2(car.x,car.z);car.rn=nearR(car.x,car.z);car.rj=car.m.d>7&&car.m.d<60&&rjD(car.x,car.z)<.6;car.slope=slopeAt();car.ob=car.ug?ugObs():car.z<95&&lotD(car.x,car.z)<5||tkD(car.x,car.z)<6||car.hq&&car.hq.d<5||car.z<-690||car.x<-560?OB.filter(b=>car.x>b[0]-HL-4&&car.x<b[2]+HL+4&&car.z>b[1]-HL-4&&car.z<b[3]+HL+4):[];
@@ -2301,7 +2301,7 @@ $('hm').onclick=e=>{const b=e.target.closest('button');if(b){steer.m=+b.dataset.
 $('go').onclick=()=>{audio();$('menu').hidden=true;paused=false};
 /* ---------- 조작 ---------- */
 const AH={on:1,h:0};try{AH.on=+(localStorage.getItem('mt-ah')??1)}catch(e){}
-/* 오토홀드: 브레이크로 멈추면 발을 떼도 잡아 주고, 액셀을 밟으면 풀린다 */const ahT=()=>{if(!AH.on||!car.on||foot||fdv||car.hb){AH.h=0;return 0}if(!AH.h){if(Math.abs(car.v)<.12&&inp.br>.12&&inp.ac<.03){AH.h=1;snd('click')}}else if(auto?car.gear=='P'||inp.ac>.04&&car.gear!='N':car.gear!='N'&&car.eng>.16&&(inp.ac>.03||car.eng>.45))AH.h=0;return AH.h?.72:0},
+/* 오토홀드: 브레이크로 멈추면 발을 떼도 잡아 주고, 액셀을 밟으면 풀린다 */const ahT=()=>{if(!AH.on||!car.on||foot||fdv||car.hb){AH.h=0;return 0}if(!AH.h){if(Math.abs(car.v)<.12&&inp.br>.12&&inp.ac<.03){AH.h=1;snd('click')}}else if(auto?car.gear=='P'||inp.ac>.04&&car.gear!='N':car.gear!='N'&&(car.clP<.88||inp.ac>.03))AH.h=0;return AH.h?.72:0},
 ahUi=()=>{const b=$('ah'),k=(AH.on?1:0)+(AH.h?2:0);if(b&&b.k9!==k){b.k9=k;b.classList.toggle('arm',!!AH.on);b.classList.toggle('hd',!!AH.h);b.setAttribute('aria-pressed',!!AH.on)}},
 ahTg=()=>{AH.on=AH.on?0:1;AH.h=0;try{localStorage.setItem('mt-ah',AH.on)}catch(e){}snd('click');tip(AH.on?'오토홀드를 켰어요. 멈추면 브레이크를 잡아 줘요':'오토홀드를 껐어요')};
 /* 차에 타면 바로 시동 */let igP=1,igW=0;window.WDR9=WDR;const igTick=dt=>{ahUi();if(igP&&!foot)igW=.45;igP=!!foot;if(igW>0&&!paused&&!picking&&(igW-=dt)<=0){if(foot||fdv||TX||job||exT||car.on||car.crank>0||lesson&&/시동/.test((LQ(lesson.k).steps[lesson.i]||[''])[0]))return;if(auto){if(car.gear!='P'&&car.gear!='N')setG('P')}else if(car.gear!='N')setG('N');if(VH.pt){if(!(VH.pt=='ev'&&soc<=0))ignite()}else{audio();car.crank=1.1;snd('crank')}}};
